@@ -59,7 +59,7 @@ export async function GET() {
       `&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset` +
       `&temperature_unit=fahrenheit` +
       `&timezone=America/Los_Angeles` +
-      `&forecast_days=1`;
+      `&forecast_days=2`;
 
     const res = await fetch(url, { next: { revalidate: 600 } });
     if (!res.ok) throw new Error(`Weather API: ${res.status}`);
@@ -80,12 +80,13 @@ export async function GET() {
     });
     const currentHour = parseInt(nowHour, 10);
 
-    // Build hourly forecast: every 2 hours from now through end of day
+    // Build hourly forecast: every 2 hours from now, rolling into next day
     const hours: HourForecast[] = [];
     const temps = hourly.temperature_2m as number[];
     const codes = hourly.weather_code as number[];
-    for (let h = currentHour; h < 24; h += 2) {
-      const hMeta = weatherMeta(codes[h], h >= 6 && h < 19);
+    for (let h = currentHour; h < 48 && hours.length < 8; h += 2) {
+      const hourOfDay = h % 24;
+      const hMeta = weatherMeta(codes[h], hourOfDay >= 6 && hourOfDay < 19);
       hours.push({ hour: h, temp: Math.round(temps[h]), code: codes[h], icon: hMeta.icon });
     }
 

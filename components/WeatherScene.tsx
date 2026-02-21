@@ -4,10 +4,11 @@ import { usePolling } from "@/hooks/usePolling";
 import { fetchWeather, WeatherData } from "@/lib/api";
 
 function formatHour(h: number): string {
-  if (h === 0) return "12a";
-  if (h < 12) return `${h}a`;
-  if (h === 12) return "12p";
-  return `${h - 12}p`;
+  const hour = h % 24;
+  if (hour === 0) return "12a";
+  if (hour < 12) return `${hour}a`;
+  if (hour === 12) return "12p";
+  return `${hour - 12}p`;
 }
 
 /* ── Animated weather backgrounds ── */
