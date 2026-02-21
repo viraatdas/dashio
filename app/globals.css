@@ -1,0 +1,252 @@
+@import "tailwindcss";
+
+:root {
+  --flip-duration: 0.6s;
+  --flip-height: 120px;
+  --flip-width: 84px;
+  --flip-font-size: 96px;
+  --flip-bg: #1c1c1e;
+  --flip-text: #f5f5f5;
+}
+
+/* Snap scroll container */
+.snap-container {
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.snap-container::-webkit-scrollbar {
+  display: none;
+}
+
+.snap-page {
+  height: 100vh;
+  height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+}
+
+/* Subtle scroll indicator */
+.scroll-hint {
+  animation: bounce-down 2s ease-in-out infinite;
+}
+
+@keyframes bounce-down {
+  0%, 100% { transform: translateY(0); opacity: 0.3; }
+  50% { transform: translateY(6px); opacity: 0.6; }
+}
+
+/* ── Flip Clock ── */
+
+.flip-unit-container {
+  position: relative;
+  width: var(--flip-width);
+  height: var(--flip-height);
+  perspective: 300px;
+}
+
+/* Shared base for all card halves */
+.flip-half {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--flip-bg);
+  color: var(--flip-text);
+  font-size: var(--flip-font-size);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  border-radius: 8px;
+}
+
+/* Static upper half */
+.flip-half.upper {
+  clip-path: inset(0 0 50% 0);
+  z-index: 1;
+}
+
+/* Thin divider line at the seam */
+.flip-unit-container::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Static lower half */
+.flip-half.lower {
+  clip-path: inset(50% 0 0 0);
+  z-index: 1;
+}
+
+/* Animated flip cards */
+.flip-half.flip-upper {
+  clip-path: inset(0 0 50% 0);
+  z-index: 3;
+  transform-origin: center 50%;
+  animation: flip-top var(--flip-duration) ease-in forwards;
+}
+
+.flip-half.flip-lower {
+  clip-path: inset(50% 0 0 0);
+  z-index: 3;
+  transform-origin: center 50%;
+  transform: rotateX(90deg);
+  animation: flip-bottom var(--flip-duration) ease-out forwards;
+  animation-delay: calc(var(--flip-duration) * 0.5);
+}
+
+@keyframes flip-top {
+  0% { transform: rotateX(0deg); }
+  100% { transform: rotateX(-90deg); }
+}
+
+@keyframes flip-bottom {
+  0% { transform: rotateX(90deg); }
+  100% { transform: rotateX(0deg); }
+}
+
+/* Colon separator */
+.flip-colon {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  height: var(--flip-height);
+  padding: 0 4px;
+}
+
+.flip-colon-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f5f5f5;
+}
+
+/* ── Weather Animations ── */
+
+.weather-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Slow gentle pulse for sun/moon glow */
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+.animate-pulse-slow {
+  animation: pulse-slow 6s ease-in-out infinite;
+}
+
+/* Floating particles */
+@keyframes float {
+  0%, 100% { transform: translateY(0) translateX(0); opacity: 0.15; }
+  25% { transform: translateY(-20px) translateX(8px); opacity: 0.3; }
+  50% { transform: translateY(-10px) translateX(-5px); opacity: 0.2; }
+  75% { transform: translateY(-25px) translateX(3px); opacity: 0.25; }
+}
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+
+/* Twinkling stars */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.1; }
+  50% { opacity: 0.4; }
+}
+.animate-twinkle {
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+/* Cloud drift */
+@keyframes drift {
+  0% { transform: translateX(-10%); }
+  100% { transform: translateX(110vw); }
+}
+.animate-drift {
+  animation: drift 20s linear infinite;
+}
+
+/* Slow fog drift */
+@keyframes drift-slow {
+  0% { transform: translateX(-5%); }
+  100% { transform: translateX(5%); }
+}
+.animate-drift-slow {
+  animation: drift-slow 15s ease-in-out infinite alternate;
+}
+
+/* Rain drops falling */
+@keyframes rain {
+  0% { transform: translateY(-20px); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+.animate-rain {
+  animation: rain 1s linear infinite;
+}
+
+/* Snowflakes falling */
+@keyframes snow {
+  0% { transform: translateY(-10px) translateX(0); opacity: 0; }
+  10% { opacity: 0.3; }
+  50% { transform: translateY(50vh) translateX(20px); }
+  90% { opacity: 0.15; }
+  100% { transform: translateY(100vh) translateX(-10px); opacity: 0; }
+}
+.animate-snow {
+  animation: snow 4s linear infinite;
+}
+
+/* Lightning flash */
+@keyframes lightning {
+  0%, 94%, 100% { opacity: 0; }
+  95% { opacity: 1; }
+  96% { opacity: 0; }
+  97% { opacity: 0.6; }
+  98% { opacity: 0; }
+}
+.animate-lightning {
+  animation: lightning 8s ease infinite;
+}
+
+/* PWA standalone mode */
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
+/* Hide scrollbar */
+body::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
